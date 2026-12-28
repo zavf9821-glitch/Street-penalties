@@ -7,9 +7,9 @@
 h1{margin:8px;font-size:29px;text-shadow:2px 2px #000}#hud{font-size:17px}
 #scene{position:relative;width:97%;max-width:560px;aspect-ratio:5/4;margin:7px auto;overflow:hidden;border:4px solid #ffffff55;border-radius:18px;box-shadow:0 12px 30px #0009;background:url('IMG-20261229-WA0037.webp') center/cover}
 canvas{position:absolute;transition:.45s;filter:drop-shadow(0 10px 6px #0008)}
-#keeper{width:27%;left:50%;bottom:34%;transform:translateX(-50%);z-index:3}
-#player{width:33%;left:9%;bottom:0;z-index:5}
-#ball{position:absolute;bottom:6%;left:52%;width:11%;transform:translateX(-50%);transition:.55s;z-index:6;filter:drop-shadow(0 6px 4px #0008)}
+#keeper{width:22%;left:50%;bottom:30%;transform:translateX(-50%);z-index:3}
+#player{width:30%;left:17%;bottom:-2%;z-index:5}
+#ball{position:absolute;bottom:6.5%;left:50%;width:10%;transform:translateX(-50%);transition:.55s;z-index:6}
 .confetti{position:absolute;top:-20px;width:20px;height:11px;z-index:9;animation:fall 1.5s forwards}
 @keyframes fall{to{transform:translateY(560px) rotate(720deg)}}
 #msg{font-size:24px;font-weight:bold;min-height:36px;text-shadow:1px 1px #000}
@@ -21,7 +21,20 @@ button:active{transform:translateY(3px);box-shadow:0 1px #9c6500}
 <div id="scene">
 <canvas id="keeper"></canvas>
 <canvas id="player"></canvas>
-<svg id="ball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#111" stroke-width="4"/><polygon points="50,32 67,45 60,65 40,65 33,45" fill="#111"/><path d="M50 32 L50 8M67 45 L90 36M60 65 L74 86M40 65 L26 86M33 45 L10 36" stroke="#111" stroke-width="4"/></svg>
+<svg id="ball" viewBox="0 0 100 108">
+<defs><radialGradient id="bg" cx="35%" cy="30%" r="80%">
+<stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#e8e8e8"/>
+<stop offset="100%" stop-color="#8a8a8a"/></radialGradient></defs>
+<ellipse cx="50" cy="102" rx="34" ry="6" fill="#0007"/>
+<circle cx="50" cy="50" r="46" fill="url(#bg)" stroke="#222" stroke-width="3"/>
+<polygon points="50,32 67,45 60,65 40,65 33,45" fill="#1a1a1a"/>
+<polygon points="50,4 63,14 56,27 44,27 37,14" fill="#1a1a1a"/>
+<polygon points="88,32 94,48 82,56 72,45 76,32" fill="#1a1a1a"/>
+<polygon points="12,32 24,32 28,45 18,56 6,48" fill="#1a1a1a"/>
+<polygon points="74,82 63,94 50,88 48,74 60,68" fill="#1a1a1a"/>
+<polygon points="26,82 40,68 52,74 50,88 37,94" fill="#1a1a1a"/>
+<ellipse cx="34" cy="30" rx="14" ry="9" fill="#fff" opacity=".55" transform="rotate(-25 34 30)"/>
+</svg>
 </div>
 <div id="msg">اختار هتشوط فين يا نجم</div>
 <button onclick="shoot(0)">شمال ⬅</button><button onclick="shoot(1)">نص ⬆</button><button onclick="shoot(2)">يمين ➡</button>
@@ -37,7 +50,7 @@ else if(r-g>25&&b-g>10){p[i]=g+25;p[i+2]=g+10}}
 x.putImageData(d,0,0)};img.src=src}
 cut('keeper','IMG-20261229-WA0038.webp');
 cut('player','IMG-20261229-WA0039.webp');
-let score=0,tries=0,level=1,busy=false,AC;const pos=['24%','50%','76%'];
+let score=0,tries=0,level=1,busy=false,AC;const pos=['27%','50%','73%'];
 function sound(f,d,t='sine',v=.14,dl=0){AC=AC||new(window.AudioContext||window.webkitAudioContext)();
 const o=AC.createOscillator(),g=AC.createGain(),x=AC.currentTime+dl;o.type=t;o.frequency.value=f;
 g.gain.setValueAtTime(v,x);g.gain.exponentialRampToValueAtTime(.001,x+d);
@@ -48,12 +61,12 @@ c.style.background=pick(cols);c.style.left=Math.random()*95+'%';$('scene').appen
 setTimeout(()=>c.remove(),1800)}}
 function shoot(x){if(busy)return;busy=true;tries++;
 sound(2200,.14,'square',.05);sound(2200,.22,'square',.05,.18);
-$('player').style.transform='translateX(14%) rotate(-4deg)';
+$('player').style.transform='translateX(10%) rotate(-4deg)';
 setTimeout(()=>{sound(90,.18,'sine',.35);
 let k=Math.random()*3|0;if(level>1&&Math.random()<.18*level)k=x;
 $('keeper').style.left=pos[k];
 $('keeper').style.transform='translateX(-50%) rotate('+(k?k<1?-42:42:0)+'deg)';
-$('ball').style.left=pos[x];$('ball').style.bottom='60%';$('ball').style.width='7%';
+$('ball').style.left=pos[x];$('ball').style.bottom='52%';$('ball').style.width='6.5%';
 $('ball').style.transform='translateX(-50%) rotate(360deg)';
 setTimeout(()=>{if(x==k)$('msg').textContent=pick(['الحارس قراها وصدها!','يا خسارة، كانت قريبة!','الحارس طار وجابها!']);
 else{score++;$('msg').textContent=pick(['جووول! الشارع كله بيهيص','يا سلام عليك يا فنان!','حطها في المقص!']);

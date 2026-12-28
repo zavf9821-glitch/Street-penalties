@@ -5,44 +5,108 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ضربات جزاء الشوارع</title>
 <style>
-body{margin:0;font-family:sans-serif;background:#0b3d1e;color:#fff;text-align:center}
-h1{margin:15px}
-#goal{position:relative;width:92%;max-width:500px;height:260px;margin:10px auto;background:#dff3ff;border:6px solid #fff;border-bottom:none;overflow:hidden}
-#keeper{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:90px;transition:.4s}
-#ball{position:absolute;bottom:-70px;left:50%;transform:translateX(-50%);font-size:55px;transition:.5s}
-button{font-size:20px;padding:14px 20px;margin:6px;border:0;border-radius:12px;background:#ffd400;font-weight:bold}
-#msg{font-size:26px;font-weight:bold;min-height:40px}
+*{box-sizing:border-box}
+body{margin:0;font-family:sans-serif;background:#102a43;color:#fff;text-align:center;overflow-x:hidden}
+h1{margin:10px;font-size:30px}
+#hud{font-size:18px;margin:5px}
+#scene{position:relative;width:96%;max-width:560px;height:430px;margin:8px auto;overflow:hidden;border-radius:16px;background:linear-gradient(#87ceeb 0 55%,#555 55% 100%)}
+#buildings{position:absolute;top:35px;left:0;right:0;font-size:52px;letter-spacing:8px}
+#crowd{position:absolute;top:0;left:0;right:0;font-size:26px;animation:bounce .6s infinite alternate}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(6px)}}
+#goal{position:absolute;top:95px;left:50%;transform:translateX(-50%);width:78%;height:190px;border:7px solid #fff;border-bottom:none;background:repeating-linear-gradient(0deg,transparent 0 18px,#ffffff88 19px 20px),repeating-linear-gradient(90deg,transparent 0 18px,#ffffff88 19px 20px)}
+#keeper{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:78px;transition:.45s}
+#tuktuk{position:absolute;top:250px;left:-90px;font-size:58px;z-index:1}
+#dog{position:absolute;bottom:18px;right:-70px;font-size:42px}
+#shooter{position:absolute;bottom:22px;left:38%;font-size:72px;transition:.35s;z-index:3}
+#ball{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:46px;transition:.55s;z-index:4}
+.confetti{position:absolute;top:-30px;font-size:28px;animation:fall 1.6s forwards;z-index:9}
+@keyframes fall{to{transform:translateY(460px) rotate(360deg)}}
+#msg{font-size:25px;font-weight:bold;min-height:38px;padding:4px}
+button{font-size:20px;padding:14px 18px;margin:5px;border:0;border-radius:12px;background:#ffd400;font-weight:bold}
 </style>
 </head>
 <body>
-<h1>⚽ ضربات جزاء الشوارع</h1>
-<div>الأهداف: <b id="score">0</b> | المحاولات: <b id="tries">0</b></div>
-<div id="goal"><div id="keeper">🧍</div><div id="ball">⚽</div></div>
-<div id="msg">اختار هتشوط فين</div>
+<h1>⚽ ضربات جزاء الشوارع 🛺</h1>
+<div id="hud">الأهداف: <b id="score">0</b> | المحاولات: <b id="tries">0</b> | المستوى: <b id="level">1</b></div>
+<div id="scene">
+<div id="crowd">🧑👩🧔👵🧒👨👱‍♀️🧑👩🧔</div>
+<div id="buildings">🏠🏢🏪🏠🏢</div>
+<div id="goal"><div id="keeper">🧍‍♂️</div></div>
+<div id="tuktuk">🛺</div>
+<div id="dog">🐕</div>
+<div id="shooter">🏃‍♂️</div>
+<div id="ball">⚽</div>
+</div>
+<div id="msg">اختار هتشوط فين يا نجم</div>
 <button onclick="shoot(0)">شمال ⬅️</button>
 <button onclick="shoot(1)">نص ⬆️</button>
 <button onclick="shoot(2)">يمين ➡️</button>
 <script>
-let score=0,tries=0,busy=false;
-const pos=['18%','50%','82%'];
+let score=0,tries=0,level=1,busy=false;
+const pos=['20%','50%','80%'];
+const goalWords=['جووول! الشارع كله بيهيص 🎉','يا سلام عليك يا فنان! 🔥','حطها في المقص! ⚽','الجمهور واقف على رجليه! 👏'];
+const saveWords=['الحارس قراها وصدها! 🧤','يا خسارة، كانت قريبة! 😱','الحارس طار وجابها! 🦅'];
+let AC;
+function sound(f,d,type='sine',v=.15,delay=0){
+ AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;
+ o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);
+ g.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);
+}
+const whistle=()=>{sound(2200,.15,'square',.05);sound(2200,.25,'square',.05,.2)};
+const kick=()=>sound(90,.18,'sine',.35);
+const horn=()=>{sound(370,.18,'square',.08);sound(370,.3,'square',.08,.25)};
+const cheer=()=>{[523,659,784,1046].forEach((f,i)=>sound(f,.25,'triangle',.15,i*.13))};
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function confetti(){
+ const s=document.getElementById('scene');
+ for(let i=0;i<25;i++){
+  const c=document.createElement('div');c.className='confetti';
+  c.textContent=pick(['🎉','⭐','🎊','⚽']);
+  c.style.left=Math.random()*95+'%';c.style.animationDelay=Math.random()*.4+'s';
+  s.appendChild(c);setTimeout(()=>c.remove(),2200);
+ }
+}
 function shoot(x){
- if(busy)return; busy=true; tries++;
- const k=Math.floor(Math.random()*3);
- const keeper=document.getElementById('keeper');
- const ball=document.getElementById('ball');
- keeper.style.left=pos[k];
- ball.style.left=pos[x];
- ball.style.bottom='150px';
+ if(busy)return;busy=true;tries++;whistle();
+ const shooter=document.getElementById('shooter'),ball=document.getElementById('ball'),keeper=document.getElementById('keeper');
+ shooter.style.left='43%';shooter.style.transform='rotate(-18deg)';
  setTimeout(()=>{
-   document.getElementById('msg').textContent = x===k ? '🧤 الحارس صدها!' : '🎉 جووول!';
-   if(x!==k)score++;
+  kick();shooter.style.transform='rotate(15deg)';
+  let k=Math.floor(Math.random()*3);
+  if(level>1&&Math.random()<.18*level)k=x;
+  keeper.style.left=pos[k];
+  keeper.style.transform='translateX(-50%) rotate('+(k===0?-55:k===2?55:0)+'deg)';
+  ball.style.left=pos[x];ball.style.bottom='255px';ball.style.fontSize='30px';
+  setTimeout(()=>{
+   if(x===k){document.getElementById('msg').textContent=pick(saveWords)}
+   else{score++;document.getElementById('msg').textContent=pick(goalWords);cheer();confetti()}
+   level=1+Math.floor(score/3);
    document.getElementById('score').textContent=score;
    document.getElementById('tries').textContent=tries;
- },500);
+   document.getElementById('level').textContent=level;
+  },550);
+ },380);
  setTimeout(()=>{
-   keeper.style.left='50%'; ball.style.left='50%'; ball.style.bottom='-70px'; busy=false;
- },1600);
+  keeper.style.left='50%';keeper.style.transform='translateX(-50%)';
+  ball.style.left='50%';ball.style.bottom='28px';ball.style.fontSize='46px';
+  shooter.style.left='38%';shooter.style.transform='none';busy=false;
+ },1900);
 }
+function passTuktuk(){
+ const t=document.getElementById('tuktuk');
+ t.style.transition='none';t.style.left='-90px';
+ setTimeout(()=>{t.style.transition='left 4s linear';t.style.left='105%';horn()},50);
+ setTimeout(passTuktuk,7000+Math.random()*6000);
+}
+function passDog(){
+ const d=document.getElementById('dog');
+ d.style.transition='none';d.style.right='-70px';
+ setTimeout(()=>{d.style.transition='right 3s linear';d.style.right='105%'},50);
+ setTimeout(passDog,11000+Math.random()*8000);
+}
+passTuktuk();passDog();
 </script>
 </body>
 </html>

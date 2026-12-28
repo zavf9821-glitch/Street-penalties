@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ضربات جزاء الشوارع</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#0b3d1e;color:#fff;text-align:center}
+h1{margin:15px}
+#goal{position:relative;width:92%;max-width:500px;height:260px;margin:10px auto;background:#dff3ff;border:6px solid #fff;border-bottom:none;overflow:hidden}
+#keeper{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:90px;transition:.4s}
+#ball{position:absolute;bottom:-70px;left:50%;transform:translateX(-50%);font-size:55px;transition:.5s}
+button{font-size:20px;padding:14px 20px;margin:6px;border:0;border-radius:12px;background:#ffd400;font-weight:bold}
+#msg{font-size:26px;font-weight:bold;min-height:40px}
+</style>
+</head>
+<body>
+<h1>⚽ ضربات جزاء الشوارع</h1>
+<div>الأهداف: <b id="score">0</b> | المحاولات: <b id="tries">0</b></div>
+<div id="goal"><div id="keeper">🧍</div><div id="ball">⚽</div></div>
+<div id="msg">اختار هتشوط فين</div>
+<button onclick="shoot(0)">شمال ⬅️</button>
+<button onclick="shoot(1)">نص ⬆️</button>
+<button onclick="shoot(2)">يمين ➡️</button>
+<script>
+let score=0,tries=0,busy=false;
+const pos=['18%','50%','82%'];
+function shoot(x){
+ if(busy)return; busy=true; tries++;
+ const k=Math.floor(Math.random()*3);
+ const keeper=document.getElementById('keeper');
+ const ball=document.getElementById('ball');
+ keeper.style.left=pos[k];
+ ball.style.left=pos[x];
+ ball.style.bottom='150px';
+ setTimeout(()=>{
+   document.getElementById('msg').textContent = x===k ? '🧤 الحارس صدها!' : '🎉 جووول!';
+   if(x!==k)score++;
+   document.getElementById('score').textContent=score;
+   document.getElementById('tries').textContent=tries;
+ },500);
+ setTimeout(()=>{
+   keeper.style.left='50%'; ball.style.left='50%'; ball.style.bottom='-70px'; busy=false;
+ },1600);
+}
+</script>
+</body>
+</html>

@@ -71,7 +71,7 @@ const o=AC.createOscillator(),g=AC.createGain(),x=AC.currentTime+dl;o.type=t;o.f
 g.gain.setValueAtTime(v,x);g.gain.exponentialRampToValueAtTime(.001,x+d);
 o.connect(g).connect(AC.destination);o.start(x);o.stop(x+d)}
 function say(t){try{speechSynthesis.cancel();
-const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=1.1;u.pitch=.65;
+const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=1.05;u.pitch=.8;
 const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('ar'));
 const male=vs.find(v=>/male|hamed|naayf|majed|shakir|omar|tariq|maged/i.test(v.name));
 const notFemale=vs.find(v=>!/female|salma|zariyah|laila|amira|hoda|fatima|mariam/i.test(v.name));
@@ -85,7 +85,7 @@ function shoot(){if(busy)return;busy=true;tries++;
 const err=Math.abs(scale-.21);
 $('ring').style.display='none';$('target').style.display='none';$('btn').textContent='...';
 sound(2200,.14,'square',.05);sound(2200,.22,'square',.05,.18);
-say(pick(['يستعد للشوطة','الكل حابس أنفاسه','هل هيسجلها']));
+say(pick(['يا سلام يا سلام، لحظة الحقيقة','الكل ينتظر، هل يفعلها','تقدم، ركز، الشارع كله بيتفرج']));
 $('player').style.transform='translateX(10%) rotate(-4deg)';
 const bx=tx+(Math.random()-.5)*err*90;
 const by=ty+(Math.random()-.5)*err*70;
@@ -99,11 +99,11 @@ $('ball').style.width='6.5%';
 $('ball').style.transform='translateX(-50%) rotate(360deg)';
 setTimeout(()=>{
 if(bx<21||bx>79||by>67){$('msg').textContent='بره الجون! التوقيت كان بعيد';
-say(pick(['بره الجون! يا خسارة','طارت بره خالص','إيه ده! بره الملعب']))}
+say(pick(['مش ممكن! بره الجون','يا خسارة يا خسارة، ضاعت','إلى أين يا رجل، بره خالص']))}
 else if(zone==k&&err>.04){$('msg').textContent=pick(['الحارس قراها وصدها!','الحارس طار وجابها!']);
-say(pick(['صدها الحارس! يا سلام على الحارس','الحارس قراها وطار وجابها','لا لا لا، الحارس قال لأ']))}
+say(pick(['تصدى لها الحارس! يا سلام على الحارس','قرأها الحارس وطار لها','لا لا لا، الحارس يقول لا']))}
 else{score++;$('msg').textContent=err<.04?'في الهدف بالظبط! يا وحش':'جووول! الشارع كله بيهيص';
-say(err<.04?'في الهدف بالظبط! شوطة عالمية':pick(['جوووول! جوووول! الشارع كله بيهيص','جووول يا سلام عليك يا فنان','حطها في المقص! جووول']));
+say(err<.04?'يا سلام يا سلام! في الزاوية المستحيلة، مش ممكن':pick(['جوووول جوووول جوووول! يا سلام يا سلام','جووول! حطها في المقص يا وحش','مش ممكن مش ممكن! جووول عالمي']));
 [523,659,784,1046].forEach((f,i)=>sound(f,.25,'triangle',.15,i*.13));confetti()}
 level=1+(score/3|0);$('score').textContent=score;$('tries').textContent=tries;$('level').textContent=level},550)},380);
 setTimeout(()=>{$('keeper').style.left='50%';$('keeper').style.transform='translateX(-50%)';

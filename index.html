@@ -71,9 +71,12 @@ const o=AC.createOscillator(),g=AC.createGain(),x=AC.currentTime+dl;o.type=t;o.f
 g.gain.setValueAtTime(v,x);g.gain.exponentialRampToValueAtTime(.001,x+d);
 o.connect(g).connect(AC.destination);o.start(x);o.stop(x+d)}
 function say(t){try{speechSynthesis.cancel();
-const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=1.15;u.pitch=1.2;
-const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ar'));
-if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=1.1;u.pitch=.65;
+const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('ar'));
+const male=vs.find(v=>/male|hamed|naayf|majed|shakir|omar|tariq|maged/i.test(v.name));
+const notFemale=vs.find(v=>!/female|salma|zariyah|laila|amira|hoda|fatima|mariam/i.test(v.name));
+u.voice=male||notFemale||vs[0];speechSynthesis.speak(u)}catch(e){}}
+speechSynthesis.getVoices();
 function confetti(){const cols=['#e63946','#ffd400','#06d6a0','#4361ee','#ff7b00'];
 for(let i=0;i<30;i++){const c=document.createElement('div');c.className='confetti';
 c.style.background=pick(cols);c.style.left=Math.random()*95+'%';$('scene').appendChild(c);

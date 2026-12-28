@@ -7,9 +7,9 @@
 h1{margin:8px;font-size:29px;text-shadow:2px 2px #000}#hud{font-size:17px}
 #scene{position:relative;width:97%;max-width:560px;aspect-ratio:5/4;margin:7px auto;overflow:hidden;border:4px solid #ffffff55;border-radius:18px;box-shadow:0 12px 30px #0009;background:url('IMG-20261229-WA0037.webp') center/cover}
 canvas{position:absolute;transition:.45s;filter:drop-shadow(0 10px 6px #0008)}
-#keeper{width:36%;left:50%;bottom:31%;transform:translateX(-50%);z-index:3}
-#player{width:40%;left:14%;bottom:0;z-index:5}
-#ball{position:absolute;bottom:6%;left:54%;width:11%;transform:translateX(-50%);transition:.55s;z-index:6;filter:drop-shadow(0 6px 4px #0008)}
+#keeper{width:27%;left:50%;bottom:34%;transform:translateX(-50%);z-index:3}
+#player{width:33%;left:9%;bottom:0;z-index:5}
+#ball{position:absolute;bottom:6%;left:52%;width:11%;transform:translateX(-50%);transition:.55s;z-index:6;filter:drop-shadow(0 6px 4px #0008)}
 .confetti{position:absolute;top:-20px;width:20px;height:11px;z-index:9;animation:fall 1.5s forwards}
 @keyframes fall{to{transform:translateY(560px) rotate(720deg)}}
 #msg{font-size:24px;font-weight:bold;min-height:36px;text-shadow:1px 1px #000}
@@ -32,7 +32,8 @@ const c=$(id);c.width=img.width;c.height=img.height;
 const x=c.getContext('2d');x.drawImage(img,0,0);
 const d=x.getImageData(0,0,c.width,c.height),p=d.data;
 for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2];
-if(r>150&&b>120&&g<r*.65&&g<b*.75)p[i+3]=0}
+if(r>110&&b>80&&r-g>35&&b-g>15)p[i+3]=0;
+else if(r-g>25&&b-g>10){p[i]=g+25;p[i+2]=g+10}}
 x.putImageData(d,0,0)};img.src=src}
 cut('keeper','IMG-20261229-WA0038.webp');
 cut('player','IMG-20261229-WA0039.webp');

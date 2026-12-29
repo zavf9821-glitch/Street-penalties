@@ -33,13 +33,24 @@ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
 const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();
 f.type='bandpass';f.frequency.value=900;const g=AC.createGain();g.gain.value=.9;
 s.connect(f).connect(g).connect(AC.destination);s.start()}
+function goalPost(){
+x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(200,414,112,12,0,0,7);x.fill();
+x.fillStyle='rgba(255,255,255,.10)';x.fillRect(118,292,164,118);
+x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1;
+for(let i=-8;i<14;i++){x.beginPath();x.moveTo(118+i*16,292);x.lineTo(118+i*16+50,410);x.stroke();
+x.beginPath();x.moveTo(118+i*16,292);x.lineTo(118+i*16-50,410);x.stroke()}
+x.strokeStyle='rgba(230,230,230,.9)';x.lineWidth=4;x.lineCap='round';
+x.beginPath();x.moveTo(104,286);x.lineTo(122,298);x.lineTo(122,406);
+x.moveTo(296,286);x.lineTo(278,298);x.lineTo(278,406);
+x.moveTo(122,298);x.lineTo(278,298);x.stroke();
+x.strokeStyle='#888';x.lineWidth=11;x.beginPath();
+x.moveTo(104,412);x.lineTo(104,286);x.lineTo(296,286);x.lineTo(296,412);x.stroke();
+x.strokeStyle='#fff';x.lineWidth=7;x.beginPath();
+x.moveTo(104,412);x.lineTo(104,286);x.lineTo(296,286);x.lineTo(296,412);x.stroke();
+x.fillStyle='#e53935';x.beginPath();x.arc(104,286,7,0,7);x.arc(296,286,7,0,7);x.fill()}
 function draw(){x.fillStyle='#87ceeb';x.fillRect(0,0,400,560);
 if(bg.complete&&bg.width)x.drawImage(bg,0,0,400,560);
-x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=2;
-for(let i=0;i<=10;i++){x.beginPath();x.moveTo(100+i*20,280);x.lineTo(100+i*20,410);x.stroke()}
-for(let i=0;i<=6;i++){x.beginPath();x.moveTo(100,280+i*22);x.lineTo(300,280+i*22);x.stroke()}
-x.strokeStyle='#fff';x.lineWidth=7;x.beginPath();
-x.moveTo(100,410);x.lineTo(100,280);x.lineTo(300,280);x.lineTo(300,410);x.stroke();
+goalPost();
 const kx=200+(keep.tx-200)*keep.d,ky=362-Math.sin(keep.d*Math.PI)*18;
 x.save();x.translate(kx,ky);x.rotate(keep.d*(keep.tx<200?-.8:.8));
 if(keeper.cl)x.drawImage(keeper.cl,-38,-48,76,96);x.restore();
@@ -59,7 +70,7 @@ anim=setInterval(()=>{t+=.06;keep.d=Math.min(1,t*1.4);
 ball.x=235+(tg.x-235)*t;ball.y=500+(tg.y-500)*t-Math.sin(t*Math.PI)*35;
 ball.s=20-10*t;draw();
 if(t>=1){clearInterval(anim);anim=null;
-const goal=tg.x>100&&tg.x<300&&tg.y>280&&tg.y<410;
+const goal=tg.x>104&&tg.x<296&&tg.y>286&&tg.y<412;
 const saved=Math.abs(tg.x-keep.tx)<38&&tg.y>320;
 if(goal&&!saved){score++;info.textContent='جووووول! الحارة بتهيّص! 🎉';
 cheer();say('جووووول أيوه كده يا وحش الحارة')}

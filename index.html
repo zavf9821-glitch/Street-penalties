@@ -55,12 +55,10 @@ x.strokeStyle='#fff';x.lineWidth=7;x.beginPath();
 x.moveTo(104,412);x.lineTo(104,286);x.lineTo(296,286);x.lineTo(296,412);x.stroke();
 x.fillStyle='#e53935';x.beginPath();x.arc(104,286,7,0,7);x.arc(296,286,7,0,7);x.fill()}
 function drawPlayer(){
-if(!player.cl)return;const im=player.cl,W=im.width,H=im.height,hip=H*.54;
-const lean=kick*.06;
-x.save();x.translate(105,560);x.rotate(lean);x.translate(-105,-560);
-x.drawImage(im,0,0,W,hip,18,330,175,230*.54);
-x.save();x.translate(112,330+230*.54);x.rotate(kick);
-x.drawImage(im,0,hip,W,H-hip,-94,0,175,230*.46);x.restore();x.restore()}
+if(!player.cl)return;
+const lean=kick*.22,moveX=kick*22,hop=-Math.abs(kick)*10;
+x.save();x.translate(105+moveX,560+hop);x.rotate(lean);
+x.drawImage(player.cl,-87,-230,175,230);x.restore()}
 function draw(){x.fillStyle='#87ceeb';x.fillRect(0,0,400,560);
 if(bg.complete&&bg.width)x.drawImage(bg,0,0,400,560);
 goalPost();
@@ -80,9 +78,9 @@ c.ontouchmove=c.onmousemove=e=>{if(drag)drag=pos(e)};
 c.ontouchend=c.onmouseup=()=>{if(!drag)return;const tg=drag;drag=null;shots++;
 keep.tx=140+Math.random()*120;let t=0,hit=false;
 anim=setInterval(()=>{t+=.035;
-if(t<.35)kick=-.55*(t/.35);
-else if(t<.55)kick=-.55+1.25*((t-.35)/.2);
-else kick=.7-.7*Math.min(1,(t-.55)/.45);
+if(t<.35)kick=-(t/.35);
+else if(t<.55)kick=-1+2.2*((t-.35)/.2);
+else kick=1.2-1.2*Math.min(1,(t-.55)/.5);
 if(t>=.52&&!hit){hit=true;thump()}
 const f=Math.max(0,Math.min(1,(t-.52)/.85));
 keep.d=Math.min(1,f*1.4);

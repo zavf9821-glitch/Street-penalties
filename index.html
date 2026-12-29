@@ -78,7 +78,7 @@ const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.valu
 const g=AC.createGain();g.gain.value=.5;
 src.connect(f).connect(g).connect(AC.destination);src.start()}
 function say(t){try{speechSynthesis.cancel();
-const u=new SpeechSynthesisUtterance(t);u.lang='ar-TN';u.rate=1.3;u.pitch=1;u.volume=1;
+const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=1.3;u.pitch=1;u.volume=1;
 const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('ar'));
 const male=vs.find(v=>/male|hamed|naayf|majed|shakir|omar|tariq|maged/i.test(v.name));
 const notFemale=vs.find(v=>!/female|salma|zariyah|laila|amira|hoda|fatima|mariam/i.test(v.name));
@@ -92,7 +92,7 @@ function shoot(){if(busy)return;busy=true;tries++;
 const err=Math.abs(scale-.21);
 $('ring').style.display='none';$('target').style.display='none';$('btn').textContent='...';
 sound(2200,.14,'square',.05);sound(2200,.22,'square',.05,.18);
-say(pick(['يا سلام يا سلام! لحظة الحقيقة يا حبيبي!','برشا توتر! برشا حماس! هل يفعلها؟!','تقدم! ركز برشا! الحومة الكل تتفرج!']));
+say(pick(['يا نهار أبيض! لحظة الحقيقة!','الكل حابس أنفاسه! هيعملها ولا إيه؟!','تقدم! ركز! الشارع كله بيتفرج!']));
 $('player').style.transform='translateX(10%) rotate(-4deg)';
 const bx=tx+(Math.random()-.5)*err*90;
 const by=ty+(Math.random()-.5)*err*70;
@@ -106,12 +106,12 @@ $('ball').style.width='6.5%';
 $('ball').style.transform='translateX(-50%) rotate(360deg)';
 setTimeout(()=>{
 if(bx<21||bx>79||by>67){$('msg').textContent='بره الجون! التوقيت كان بعيد';
-say(pick(['شنوة هذا؟! شنوة هذا؟! بره الجون!','مش ممكن! مش ممكن! ضاعت يا حبيبي!','يا خسارة برشا! إلى أين يا رجل؟!']))}
+say(pick(['يا نهار أبيض! بره الجون!','إيه ده؟! إيه ده؟! ضاعت!','مستحيل! طارت بره خالص!']))}
 else if(zone==k&&err>.04){$('msg').textContent=pick(['الحارس قراها وصدها!','الحارس طار وجابها!']);
-say(pick(['تصدى لها الحارس! يا سلام على الحارس! برشا برشا!','قرأها الحارس وطار لها! شنوة هذا الحارس؟!','لا لا لا لا! الحارس يقول لا!']))}
+say(pick(['صدها الحارس! إيه الحلاوة دي يا حارس!','قراها وطار وجابها! يا نهار أبيض على الحارس!','لا لا لا! الحارس قال لأ!']))}
 else{score++;$('msg').textContent=err<.04?'في الهدف بالظبط! يا وحش':'جووول! الشارع كله بيهيص';
 cheer();
-say(err<.04?'يا سلام يا سلام يا سلام! في الزاوية المستحيلة! شنوة هذا؟! جوووول!':pick(['جوووول جوووول جوووول! يا سلام يا سلام! الحومة الكل تهيص!','جوووول! حطها في المقص يا حبيبي! برشا حماس!','مش ممكن مش ممكن! جووول عالمي! يا سلام!']));
+say(err<.04?'يا نهار أبيض! إيه الحلاوة دي! في المقص بالظبط! جوووول!':pick(['جوووول جوووول جوووول! إيه الحلاوة دي! الشارع كله بيهيص!','جوووول! يا سلام يا سلام! حطها في المقص!','مستحيييل! جووول عالمي! يا نهار أبيض!']));
 [523,659,784,1046].forEach((f,i)=>sound(f,.25,'triangle',.15,i*.13));confetti()}
 level=1+(score/3|0);$('score').textContent=score;$('tries').textContent=tries;$('level').textContent=level},550)},380);
 setTimeout(()=>{$('keeper').style.left='50%';$('keeper').style.transform='translateX(-50%)';

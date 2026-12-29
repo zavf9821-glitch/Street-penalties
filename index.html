@@ -22,9 +22,9 @@ const player=clean('IMG-20261229-WA0039.webp');
 const keeper=clean('IMG-20261229-WA0038.webp');
 function draw(){x.fillStyle='#87ceeb';x.fillRect(0,0,400,560);
 if(bg.complete&&bg.width)x.drawImage(bg,0,0,400,560);
-const kx=200+(keep.tx-200)*keep.d,ky=285-Math.sin(keep.d*Math.PI)*28;
+const kx=200+(keep.tx-200)*keep.d,ky=300-Math.sin(keep.d*Math.PI)*20;
 x.save();x.translate(kx,ky);x.rotate(keep.d*(keep.tx<200?-.8:.8));
-if(keeper.cl)x.drawImage(keeper.cl,-62,-78,124,156);x.restore();
+if(keeper.cl)x.drawImage(keeper.cl,-40,-50,80,100);x.restore();
 if(player.cl)x.drawImage(player.cl,18,330,175,230);
 x.fillStyle='#fff';x.beginPath();x.arc(ball.x,ball.y,ball.s,0,7);x.fill();
 x.strokeStyle='#222';x.stroke();x.fillStyle='#c8102e';x.beginPath();
@@ -36,13 +36,13 @@ return{x:(t.clientX-r.left)*400/r.width,y:(t.clientY-r.top)*560/r.height}}
 c.ontouchstart=c.onmousedown=e=>{if(!anim)drag=pos(e)};
 c.ontouchmove=c.onmousemove=e=>{if(drag)drag=pos(e)};
 c.ontouchend=c.onmouseup=()=>{if(!drag)return;const tg=drag;drag=null;shots++;
-keep.tx=135+Math.random()*130;let t=0;
+keep.tx=150+Math.random()*100;let t=0;
 anim=setInterval(()=>{t+=.06;keep.d=Math.min(1,t*1.4);
 ball.x=235+(tg.x-235)*t;ball.y=500+(tg.y-500)*t-Math.sin(t*Math.PI)*35;
 ball.s=20-10*t;draw();
 if(t>=1){clearInterval(anim);anim=null;
 const goal=tg.x>118&&tg.x<282&&tg.y>205&&tg.y<365;
-const saved=Math.abs(tg.x-keep.tx)<48&&tg.y>245;
+const saved=Math.abs(tg.x-keep.tx)<38&&tg.y>245;
 if(goal&&!saved){score++;info.textContent='جووووول! 🎉'}
 else info.textContent=saved?'الحارس صدها! 🧤':'بره الجون!';
 if(shots>=5){info.textContent='خلصت! جبت '+score+' نقطة 🏆';shots=0;score=0}

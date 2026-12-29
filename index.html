@@ -11,7 +11,7 @@ button{font-size:18px;padding:10px 16px;margin:5px;border:0;border-radius:14px;b
 <canvas id="c" width="400" height="560"></canvas>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d'),info=document.getElementById('info');
-let score=0,shots=0,drag=null,anim=null,AC=null;
+let score=0,shots=0,drag=null,anim=null,AC=null,kick=0;
 let ball={x:235,y:500,s:20},keep={d:0,tx:200};
 function clean(src){const i=new Image();i.src=src;i.onload=()=>{
 const t=document.createElement('canvas');t.width=i.width;t.height=i.height;
@@ -33,6 +33,12 @@ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
 const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();
 f.type='bandpass';f.frequency.value=900;const g=AC.createGain();g.gain.value=.9;
 s.connect(f).connect(g).connect(AC.destination);s.start()}
+function thump(){audio();const o=AC.createOscillator(),g=AC.createGain();
+o.frequency.setValueAtTime(150,AC.currentTime);
+o.frequency.exponentialRampToValueAtTime(45,AC.currentTime+.18);
+g.gain.setValueAtTime(.9,AC.currentTime);
+g.gain.exponentialRampToValueAtTime(.01,AC.currentTime+.2);
+o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.2)}
 function goalPost(){
 x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(200,414,112,12,0,0,7);x.fill();
 x.fillStyle='rgba(255,255,255,.10)';x.fillRect(118,292,164,118);
@@ -48,13 +54,20 @@ x.moveTo(104,412);x.lineTo(104,286);x.lineTo(296,286);x.lineTo(296,412);x.stroke
 x.strokeStyle='#fff';x.lineWidth=7;x.beginPath();
 x.moveTo(104,412);x.lineTo(104,286);x.lineTo(296,286);x.lineTo(296,412);x.stroke();
 x.fillStyle='#e53935';x.beginPath();x.arc(104,286,7,0,7);x.arc(296,286,7,0,7);x.fill()}
+function drawPlayer(){
+if(!player.cl)return;const im=player.cl,W=im.width,H=im.height,hip=H*.54;
+const lean=kick*.06;
+x.save();x.translate(105,560);x.rotate(lean);x.translate(-105,-560);
+x.drawImage(im,0,0,W,hip,18,330,175,230*.54);
+x.save();x.translate(112,330+230*.54);x.rotate(kick);
+x.drawImage(im,0,hip,W,H-hip,-94,0,175,230*.46);x.restore();x.restore()}
 function draw(){x.fillStyle='#87ceeb';x.fillRect(0,0,400,560);
 if(bg.complete&&bg.width)x.drawImage(bg,0,0,400,560);
 goalPost();
 const kx=200+(keep.tx-200)*keep.d,ky=362-Math.sin(keep.d*Math.PI)*18;
 x.save();x.translate(kx,ky);x.rotate(keep.d*(keep.tx<200?-.8:.8));
 if(keeper.cl)x.drawImage(keeper.cl,-38,-48,76,96);x.restore();
-if(player.cl)x.drawImage(player.cl,18,330,175,230);
+drawPlayer();
 x.fillStyle='#fff';x.beginPath();x.arc(ball.x,ball.y,ball.s,0,7);x.fill();
 x.strokeStyle='#222';x.lineWidth=2;x.stroke();x.fillStyle='#c8102e';x.beginPath();
 x.arc(ball.x,ball.y,ball.s*.38,0,7);x.fill();
@@ -65,11 +78,17 @@ return{x:(t.clientX-r.left)*400/r.width,y:(t.clientY-r.top)*560/r.height}}
 c.ontouchstart=c.onmousedown=e=>{audio();if(!anim)drag=pos(e)};
 c.ontouchmove=c.onmousemove=e=>{if(drag)drag=pos(e)};
 c.ontouchend=c.onmouseup=()=>{if(!drag)return;const tg=drag;drag=null;shots++;
-keep.tx=140+Math.random()*120;let t=0;
-anim=setInterval(()=>{t+=.06;keep.d=Math.min(1,t*1.4);
-ball.x=235+(tg.x-235)*t;ball.y=500+(tg.y-500)*t-Math.sin(t*Math.PI)*35;
-ball.s=20-10*t;draw();
-if(t>=1){clearInterval(anim);anim=null;
+keep.tx=140+Math.random()*120;let t=0,hit=false;
+anim=setInterval(()=>{t+=.035;
+if(t<.35)kick=-.55*(t/.35);
+else if(t<.55)kick=-.55+1.25*((t-.35)/.2);
+else kick=.7-.7*Math.min(1,(t-.55)/.45);
+if(t>=.52&&!hit){hit=true;thump()}
+const f=Math.max(0,Math.min(1,(t-.52)/.85));
+keep.d=Math.min(1,f*1.4);
+ball.x=235+(tg.x-235)*f;ball.y=500+(tg.y-500)*f-Math.sin(f*Math.PI)*35;
+ball.s=20-10*f;draw();
+if(f>=1){clearInterval(anim);anim=null;kick=0;
 const goal=tg.x>104&&tg.x<296&&tg.y>286&&tg.y<412;
 const saved=Math.abs(tg.x-keep.tx)<38&&tg.y>320;
 if(goal&&!saved){score++;info.textContent='جووووول! الحارة بتهيّص! 🎉';

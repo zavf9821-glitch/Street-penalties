@@ -20,8 +20,8 @@ const d=g.getImageData(0,0,t.width,t.height),p=d.data;
 for(let k=0;k<p.length;k+=4)if(p[k]>175&&p[k+1]<165&&p[k+2]>135&&p[k]>p[k+1]+55)p[k+3]=0;
 g.putImageData(d,0,0);i.cl=t;draw()};return i}
 const bg=new Image();bg.src='IMG-20261229-WA0037.webp';bg.onload=draw;
-const player=clean('IMG-20261229-WA0038.webp');
-const keeper=clean('IMG-20261229-WA0039.webp');
+const player=clean('IMG-20261229-WA0039.webp');
+const keeper=clean('IMG-20261229-WA0038.webp');
 const AC=new (window.AudioContext||window.webkitAudioContext)();
 function say(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
 u.lang='ar-EG';u.rate=1.15;u.pitch=.75;
@@ -49,36 +49,4 @@ const bn=cel>0?Math.abs(Math.sin(tick/4))*16:Math.sin(tick/10)*2;
 if(player.cl)x.drawImage(player.cl,18,330-bn,175,230);
 x.fillStyle='#fff';x.beginPath();x.arc(ball.x,ball.y,ball.s,0,7);x.fill();
 x.strokeStyle='#222';x.stroke();x.fillStyle='#c8102e';x.beginPath();
-x.arc(ball.x,ball.y,ball.s*.38,0,7);x.fill();
-conf.forEach(p=>{x.fillStyle=p.c;x.fillRect(p.x,p.y,7,10)});
-x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.roundRect(92,8,216,38,14);x.fill();
-x.fillStyle='#fff';x.font='bold 19px sans-serif';x.textAlign='center';
-x.fillText('النقط '+score+' | شوطة '+Math.min(shots+1,5)+'/5',200,33)}
-setInterval(()=>{tick++;if(cel>0)cel--;conf=conf.filter(p=>p.y<570);
-conf.forEach(p=>{p.y+=3.5;p.x+=p.v});if(!anim)draw()},30);
-function pos(e){const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;
-return{x:(t.clientX-r.left)*400/r.width,y:(t.clientY-r.top)*560/r.height}}
-c.ontouchstart=c.onmousedown=e=>{AC.resume();if(!anim)drag=pos(e)};
-c.ontouchmove=c.onmousemove=e=>{if(drag){drag=pos(e);draw()}};
-c.ontouchend=c.onmouseup=()=>{if(!drag)return;const tg=drag;drag=null;shots++;
-const pw=Math.min(1,Math.hypot(tg.x-235,tg.y-500)/300);if(pw>.94)tg.y-=35;
-keep.tx=135+Math.random()*130;let t=0;
-anim=setInterval(()=>{t+=.05+pw*.045;keep.d=Math.min(1,t*1.4);
-ball.x=235+(tg.x-235)*t+Math.sin(t*Math.PI)*(tg.x-235)*.22;
-ball.y=500+(tg.y-500)*t-Math.sin(t*Math.PI)*35;ball.s=20-10*t;draw();
-if(t>=1){clearInterval(anim);anim=null;
-const goal=tg.x>118&&tg.x<282&&tg.y>205&&tg.y<365;
-const saved=Math.abs(tg.x-keep.tx)<48&&tg.y>245;
-const corner=goal&&(tg.x<155||tg.x>245)&&tg.y<270;
-if(goal&&!saved){score+=corner?2:1;cel=120;cheer();
-info.textContent=corner?'في الزاوية! جوووول عالمي! 🔥':'جووووول! الحارة كلها بتهيّص! 🎉';
-say(corner?'يا سلااام في الزاوية جوووول عالمي':'جووووول أيوه كده يا وحش');
-const cols=['#f44336','#fff','#111','#ffc107'];
-for(let i=0;i<120;i++)conf.push({x:Math.random()*400,y:-Math.random()*130,v:Math.random()*4-2,c:cols[i%4]});
-}else{info.textContent=saved?'الحارس صدها! 🧤':'بره الجون!';
-say(saved?'الحارس صدهااا تصدي خرافي':'بره ضاعت يا خسارة')}
-if(shots>=5){info.textContent='خلصت! جبت '+score+' نقطة 🏆';
-say('خلصت الماتش جبت '+score+' نقطة');shots=0;score=0}
-setTimeout(()=>{ball={x:235,y:500,s:20};keep={d:0,tx:200};draw()},1000)}},30)};
-draw();
-</script></body></html>
+x.arc(ball.x,ball.y

@@ -1,3 +1,68 @@
-utter.rate = 1.05;
-utter.pitch = 1.3;
-utter.volume = 1;
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عداد الشوارع بلس</title>
+<style>
+body{margin:0;font-family:Arial;background:#111;color:#fff;text-align:center;padding:20px}
+h1{font-size:38px;color:#ffcc00}
+#count{font-size:90px;font-weight:bold;margin:20px;color:#00e5ff}
+#msg{font-size:28px;min-height:80px;margin:20px;line-height:1.5}
+button{font-size:30px;font-weight:bold;padding:20px 40px;border:0;border-radius:20px;background:#ff1744;color:#fff;width:90%}
+button:active{transform:scale(.96)}
+.small{background:#333;font-size:20px;padding:12px;margin-top:15px}
+</style>
+</head>
+<body>
+<h1>🔥 عداد الشوارع بلس 🔥</h1>
+<div id="count">0</div>
+<div id="msg">دوس على الزرار وابدأ الحماس!</div>
+<button onclick="hit()">اضرب! 💥</button>
+<button class="small" onclick="resetGame()">ابدأ من الأول</button>
+
+<script>
+let count = 0;
+const phrases = [
+"يلاااا! كمل كمل كمل!",
+"أيوه كده! حماس حماس!",
+"ضربة جامدة! اللي بعدها!",
+"انت وحش الشوارع!",
+"مفيش رحمة! كمل!",
+"العداد بيولع! يلا بينا!",
+"دي عقوبة الشوارع يا بطل!",
+"أسرع أسرع أسرع!"
+];
+
+function say(text){
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "ar-EG";
+  const voices = speechSynthesis.getVoices();
+  const arabic = voices.find(v => v.lang.startsWith("ar"));
+  if(arabic) u.voice = arabic;
+  u.rate = 1.05;
+  u.pitch = 1.25;
+  u.volume = 1;
+  speechSynthesis.speak(u);
+}
+
+function hit(){
+  count++;
+  document.getElementById("count").textContent = count;
+  let text = phrases[Math.floor(Math.random() * phrases.length)];
+  if(count % 10 === 0) text = "يا نهار أبيض! وصلت " + count + "! انت أسطورة الشوارع!";
+  document.getElementById("msg").textContent = text;
+  say(text);
+}
+
+function resetGame(){
+  count = 0;
+  document.getElementById("count").textContent = 0;
+  document.getElementById("msg").textContent = "بدأنا من الأول! يلا حماس!";
+  say("بدأنا من الأول! يلا حماس!");
+}
+speechSynthesis.getVoices();
+</script>
+</body>
+</html>

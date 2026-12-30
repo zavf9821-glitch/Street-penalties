@@ -56,7 +56,7 @@ x.moveTo(104,412);x.lineTo(104,286);x.lineTo(296,286);x.lineTo(296,412);x.stroke
 x.fillStyle='#e53935';x.beginPath();x.arc(104,286,7,0,7);x.arc(296,286,7,0,7);x.fill()}
 function drawPlayer(){
 if(!player.cl)return;
-x.save();x.translate(105+px,560);x.rotate(lean);
+x.save();x.translate(105+px,560);x.rotate(0);
 x.drawImage(player.cl,-87,-230,175,230);x.restore()}
 function draw(){x.fillStyle='#87ceeb';x.fillRect(0,0,400,560);
 if(bg.complete&&bg.width)x.drawImage(bg,0,0,400,560);

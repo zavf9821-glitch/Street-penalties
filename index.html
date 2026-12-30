@@ -1,100 +1,114 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>كورة الحارة</title><style>
-body{margin:0;background:#111;color:#fff;font-family:sans-serif;text-align:center}
-canvas{max-width:100%;touch-action:none}
-button{font-size:18px;padding:10px 16px;margin:5px;border:0;border-radius:14px;background:#ffc107;font-weight:bold}
-#info{font-size:21px;font-weight:bold;color:#ffeb3b;min-height:30px}
-</style></head><body>
-<h2>⚽ كورة الحارة ⚽</h2><p id="info">اسحب من الكورة وشوط في الجون!</p>
-<button onclick="say('يلا بينا يا وحش الحارة')">🔊 صوت المعلق</button><br>
-<canvas id="c" width="400" height="560"></canvas>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>لعبة صلاح</title>
+<style>
+body{margin:0;background:#111;text-align:center;font-family:Arial}
+canvas{background:linear-gradient(#87ceeb 0 55%,#2eaa3e 55%);width:100vw;height:100vh;display:block;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="c" width="420" height="740"></canvas>
 <script>
-const c=document.getElementById('c'),x=c.getContext('2d'),info=document.getElementById('info');
-let score=0,shots=0,drag=null,anim=null,AC=null,px=0,py=0,lean=.3;
-let ball={x:235,y:500,s:20},keep={d:0,tx:200};
-function clean(src){const i=new Image();i.src=src;i.onload=()=>{
-const t=document.createElement('canvas');t.width=i.width;t.height=i.height;
-const g=t.getContext('2d');g.drawImage(i,0,0);
-const d=g.getImageData(0,0,t.width,t.height),p=d.data;
-for(let k=0;k<p.length;k+=4)if(p[k]>175&&p[k+1]<165&&p[k+2]>135&&p[k]>p[k+1]+55)p[k+3]=0;
-g.putImageData(d,0,0);i.cl=t;draw()};return i}
-const bg=new Image();bg.src='IMG-20261229-WA0037.webp';bg.onload=draw;
-const player=clean('IMG-20261229-WA0039.webp');
-const keeper=clean('IMG-20261229-WA0038.webp');
-function audio(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume()}
-function say(t){audio();speechSynthesis.cancel();
-const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=1.15;u.pitch=.75;
-const ar=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('ar'));
-if(ar[0])u.voice=ar.find(v=>/male|hamed|majed/i.test(v.name))||ar[0];
-speechSynthesis.speak(u)}
-function cheer(){audio();const len=AC.sampleRate*2.5,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);
-for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();
-f.type='bandpass';f.frequency.value=900;const g=AC.createGain();g.gain.value=.9;
-s.connect(f).connect(g).connect(AC.destination);s.start()}
-function thump(){audio();const o=AC.createOscillator(),g=AC.createGain();
-o.frequency.setValueAtTime(150,AC.currentTime);
-o.frequency.exponentialRampToValueAtTime(45,AC.currentTime+.18);
-g.gain.setValueAtTime(.9,AC.currentTime);
-g.gain.exponentialRampToValueAtTime(.01,AC.currentTime+.2);
-o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.2)}
-function goalPost(){
-x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(200,414,112,12,0,0,7);x.fill();
-x.fillStyle='rgba(255,255,255,.10)';x.fillRect(118,292,164,118);
-x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1;
-for(let i=-8;i<14;i++){x.beginPath();x.moveTo(118+i*16,292);x.lineTo(118+i*16+50,410);x.stroke();
-x.beginPath();x.moveTo(118+i*16,292);x.lineTo(118+i*16-50,410);x.stroke()}
-x.strokeStyle='rgba(230,230,230,.9)';x.lineWidth=4;x.lineCap='round';
-x.beginPath();x.moveTo(104,286);x.lineTo(122,298);x.lineTo(122,406);
-x.moveTo(296,286);x.lineTo(278,298);x.lineTo(278,406);
-x.moveTo(122,298);x.lineTo(278,298);x.stroke();
-x.strokeStyle='#888';x.lineWidth=11;x.beginPath();
-x.moveTo(104,412);x.lineTo(104,286);x.lineTo(296,286);x.lineTo(296,412);x.stroke();
-x.strokeStyle='#fff';x.lineWidth=7;x.beginPath();
-x.moveTo(104,412);x.lineTo(104,286);x.lineTo(296,286);x.lineTo(296,412);x.stroke();
-x.fillStyle='#e53935';x.beginPath();x.arc(104,286,7,0,7);x.arc(296,286,7,0,7);x.fill()}
-function drawPlayer(){
-if(!player.cl)return;
-x.save();x.translate(105+px,560+py);x.rotate(lean);
-x.drawImage(player.cl,-87,-230,175,230);x.restore()}
-function draw(){x.fillStyle='#87ceeb';x.fillRect(0,0,400,560);
-if(bg.complete&&bg.width)x.drawImage(bg,0,0,400,560);
-goalPost();
-const kx=200+(keep.tx-200)*keep.d,ky=362-Math.sin(keep.d*Math.PI)*18;
-x.save();x.translate(kx,ky);x.rotate(keep.d*(keep.tx<200?-.8:.8));
-if(keeper.cl)x.drawImage(keeper.cl,-38,-48,76,96);x.restore();
-drawPlayer();
-x.fillStyle='#fff';x.beginPath();x.arc(ball.x,ball.y,ball.s,0,7);x.fill();
-x.strokeStyle='#222';x.lineWidth=2;x.stroke();x.fillStyle='#c8102e';x.beginPath();
-x.arc(ball.x,ball.y,ball.s*.38,0,7);x.fill();
-x.fillStyle='#fff';x.font='bold 19px sans-serif';x.textAlign='center';
-x.fillText('النقط '+score+' | شوطة '+Math.min(shots+1,5)+'/5',200,30)}
-function pos(e){const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;
-return{x:(t.clientX-r.left)*400/r.width,y:(t.clientY-r.top)*560/r.height}}
-c.ontouchstart=c.onmousedown=e=>{audio();if(!anim)drag=pos(e)};
-c.ontouchmove=c.onmousemove=e=>{if(drag)drag=pos(e)};
-c.ontouchend=c.onmouseup=()=>{if(!drag)return;const tg=drag;drag=null;shots++;
-keep.tx=140+Math.random()*120;let t=0,hit=false;
-anim=setInterval(()=>{t+=.03;
-if(t<.45){const r=t/.45;px=38*r;py=-Math.abs(Math.sin(r*Math.PI*3))*9;lean=.3+Math.sin(r*Math.PI*3)*.06}
-else if(t<.65){const r=(t-.45)/.2;px=38-10*r;py=4*r;lean=.3+.12*r}
-else if(t<.82){const r=(t-.65)/.17;px=28+30*r;py=4-16*r;lean=.42-.47*r}
-else{const r=Math.min(1,(t-.82)/.5);px=58-58*r;py=-12+12*r;lean=-.05+.35*r}
-if(t>=.8&&!hit){hit=true;thump()}
-const f=Math.max(0,Math.min(1,(t-.8)/.8));
-keep.d=Math.min(1,f*1.4);
-ball.x=235+(tg.x-235)*f;ball.y=500+(tg.y-500)*f-Math.sin(f*Math.PI)*35;
-ball.s=20-10*f;draw();
-if(f>=1){clearInterval(anim);anim=null;px=py=0;lean=.3;
-const goal=tg.x>104&&tg.x<296&&tg.y>286&&tg.y<412;
-const saved=Math.abs(tg.x-keep.tx)<38&&tg.y>320;
-if(goal&&!saved){score++;info.textContent='جووووول! الحارة بتهيّص! 🎉';
-cheer();say('جووووول أيوه كده يا وحش الحارة')}
-else{info.textContent=saved?'الحارس صدها! 🧤':'بره الجون!';
-say(saved?'الحارس صدهااا تصدي خرافي':'بره ضاعت يا خسارة')}
-if(shots>=5){info.textContent='خلصت! جبت '+score+' نقطة 🏆';
-say('خلصت الماتش جبت '+score+' نقطة');shots=0;score=0}
-setTimeout(()=>{ball={x:235,y:500,s:20};keep={d:0,tx:200};draw()},1000)}},30)};
-draw();
-</script></body></html>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+
+const files={
+ ball:'IMG-20261229-WA0090',
+ tuk:'IMG-20261229-WA0091',
+ stand:'IMG-20261229-WA0114',
+ goal:'IMG-20261230-WA0013',
+ keeper:'IMG-20261230-WA0014',
+ kick:'IMG-20261230-WA0015'
+};
+const img={};
+
+function clean(im){
+ const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
+ const g=c.getContext('2d');g.drawImage(im,0,0);
+ const d=g.getImageData(0,0,c.width,c.height),p=d.data;
+ const seen=new Uint8Array(c.width*c.height),q=[];
+ const corners=[[0,0],[c.width-1,0],[0,c.height-1],[c.width-1,c.height-1]];
+ let bg=[0,0,0];
+ corners.forEach(([a,b])=>{const i=(b*c.width+a)*4;bg[0]+=p[i]/4;bg[1]+=p[i+1]/4;bg[2]+=p[i+2]/4});
+ corners.forEach(([a,b])=>q.push([a,b]));
+ while(q.length){
+  const [a,b]=q.pop(),n=b*c.width+a;
+  if(a<0||b<0||a>=c.width||b>=c.height||seen[n])continue;
+  const i=n*4,dist=Math.abs(p[i]-bg[0])+Math.abs(p[i+1]-bg[1])+Math.abs(p[i+2]-bg[2]);
+  if(dist>150)continue;
+  seen[n]=1;p[i+3]=0;
+  q.push([a+1,b],[a-1,b],[a,b+1],[a,b-1]);
+ }
+ g.putImageData(d,0,0);return c;
+}
+function load(name,file){
+ const im=new Image();
+ im.onload=()=>img[name]=clean(im);
+ im.onerror=()=>{if(!im.src.includes('.webp'))im.src=file+'.webp'};
+ im.src=file+'.jpg';
+}
+for(let k in files)load(k,files[k]);
+
+let score=0,shots=0,ballX=210,ballY=620,ballS=58;
+let tx=210,ty=250,flying=false,kickTime=0,msg='دوس على الجون عشان تشوط';
+let keeperX=210,keeperDir=2,tukX=-180;
+
+cv.onclick=e=>{
+ if(flying)return;
+ const r=cv.getBoundingClientRect();
+ tx=(e.clientX-r.left)*420/r.width;
+ ty=(e.clientY-r.top)*740/r.height;
+ if(ty>390)return;
+ flying=true;kickTime=Date.now();shots++;
+};
+
+function drawImg(im,cx,cy,w){
+ if(!im)return;
+ const h=w*im.height/im.width;
+ x.drawImage(im,cx-w/2,cy-h/2,w,h);
+}
+function reset(){
+ ballX=210;ballY=620;ballS=58;flying=false;
+}
+function loop(){
+ x.clearRect(0,0,420,740);
+
+ // التوكتوك والقطة بيعدوا ورا الجون
+ tukX+=1.6;if(tukX>620)tukX=-180;
+ drawImg(img.tuk,tukX,355,170);
+
+ drawImg(img.goal,210,245,330);
+
+ keeperX+=keeperDir;
+ if(keeperX>300||keeperX<120)keeperDir*=-1;
+ drawImg(img.keeper,keeperX,270,105);
+
+ const kicking=Date.now()-kickTime<450;
+ drawImg(kicking?img.kick:img.stand,105,600,150);
+
+ if(flying){
+  ballX+=(tx-ballX)*.13;
+  ballY+=(ty-ballY)*.13;
+  ballS+=(30-ballS)*.08;
+  if(Math.abs(ballX-tx)<8&&Math.abs(ballY-ty)<8){
+   const saved=Math.abs(tx-keeperX)<55&&ty>170&&ty<360;
+   const goal=tx>65&&tx<355&&ty>125&&ty<365;
+   if(saved)msg='الحارس صدها! 🧤';
+   else if(goal){score++;msg='جوووون! ⚽🔥'}
+   else msg='بره الجون!';
+   setTimeout(reset,700);flying=false;
+  }
+ }
+ drawImg(img.ball,ballX,ballY,ballS);
+
+ x.fillStyle='white';x.font='bold 25px Arial';x.textAlign='center';
+ x.fillText('الأهداف: '+score+' / '+shots,210,42);
+ x.font='bold 21px Arial';x.fillText(msg,210,725);
+ requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

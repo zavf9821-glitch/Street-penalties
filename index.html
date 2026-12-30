@@ -11,7 +11,7 @@ button{font-size:18px;padding:10px 16px;margin:5px;border:0;border-radius:14px;b
 <canvas id="c" width="400" height="560"></canvas>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d'),info=document.getElementById('info');
-let score=0,shots=0,drag=null,anim=null,AC=null,kick=0;
+let score=0,shots=0,drag=null,anim=null,AC=null,px=0,py=0,lean=0;
 let ball={x:235,y:500,s:20},keep={d:0,tx:200};
 function clean(src){const i=new Image();i.src=src;i.onload=()=>{
 const t=document.createElement('canvas');t.width=i.width;t.height=i.height;
@@ -56,8 +56,7 @@ x.moveTo(104,412);x.lineTo(104,286);x.lineTo(296,286);x.lineTo(296,412);x.stroke
 x.fillStyle='#e53935';x.beginPath();x.arc(104,286,7,0,7);x.arc(296,286,7,0,7);x.fill()}
 function drawPlayer(){
 if(!player.cl)return;
-const lean=kick*.22,moveX=kick*22,hop=-Math.abs(kick)*10;
-x.save();x.translate(105+moveX,560+hop);x.rotate(lean);
+x.save();x.translate(105+px,560+py);x.rotate(lean);
 x.drawImage(player.cl,-87,-230,175,230);x.restore()}
 function draw(){x.fillStyle='#87ceeb';x.fillRect(0,0,400,560);
 if(bg.complete&&bg.width)x.drawImage(bg,0,0,400,560);
@@ -77,16 +76,17 @@ c.ontouchstart=c.onmousedown=e=>{audio();if(!anim)drag=pos(e)};
 c.ontouchmove=c.onmousemove=e=>{if(drag)drag=pos(e)};
 c.ontouchend=c.onmouseup=()=>{if(!drag)return;const tg=drag;drag=null;shots++;
 keep.tx=140+Math.random()*120;let t=0,hit=false;
-anim=setInterval(()=>{t+=.035;
-if(t<.35)kick=-(t/.35);
-else if(t<.55)kick=-1+2.2*((t-.35)/.2);
-else kick=1.2-1.2*Math.min(1,(t-.55)/.5);
-if(t>=.52&&!hit){hit=true;thump()}
-const f=Math.max(0,Math.min(1,(t-.52)/.85));
+anim=setInterval(()=>{t+=.03;
+if(t<.45){const r=t/.45;px=38*r;py=-Math.abs(Math.sin(r*Math.PI*3))*9;lean=Math.sin(r*Math.PI*3)*.05}
+else if(t<.65){const r=(t-.45)/.2;px=38-10*r;py=4*r;lean=-.16*r}
+else if(t<.82){const r=(t-.65)/.17;px=28+30*r;py=4-16*r;lean=-.16+.34*r}
+else{const r=Math.min(1,(t-.82)/.5);px=58-58*r;py=-12+12*r;lean=.18-.18*r}
+if(t>=.8&&!hit){hit=true;thump()}
+const f=Math.max(0,Math.min(1,(t-.8)/.8));
 keep.d=Math.min(1,f*1.4);
 ball.x=235+(tg.x-235)*f;ball.y=500+(tg.y-500)*f-Math.sin(f*Math.PI)*35;
 ball.s=20-10*f;draw();
-if(f>=1){clearInterval(anim);anim=null;kick=0;
+if(f>=1){clearInterval(anim);anim=null;px=py=lean=0;
 const goal=tg.x>104&&tg.x<296&&tg.y>286&&tg.y<412;
 const saved=Math.abs(tg.x-keep.tx)<38&&tg.y>320;
 if(goal&&!saved){score++;info.textContent='جووووول! الحارة بتهيّص! 🎉';

@@ -20,7 +20,7 @@ const d=g.getImageData(0,0,t.width,t.height),p=d.data;
 for(let k=0;k<p.length;k+=4)if(p[k]>175&&p[k+1]<165&&p[k+2]>135&&p[k]>p[k+1]+55)p[k+3]=0;
 g.putImageData(d,0,0);i.cl=t;draw()};return i}
 const bg=new Image();bg.src='IMG-20261229-WA0037.webp';bg.onload=draw;
-const player=clean('IMG-20261229-WA0039.webp');
+const player=clean('IMG-20261230-WA4588.jpg');
 const keeper=clean('IMG-20261229-WA0038.webp');
 function audio(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume()}
 function say(t){audio();speechSynthesis.cancel();

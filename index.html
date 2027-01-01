@@ -66,7 +66,7 @@ x.save();x.translate(kx,ky);x.rotate(keep.d*(keep.tx<200?-.8:.8));
 if(keeper.cl)x.drawImage(keeper.cl,-38,-48,76,96);x.restore();
 drawPlayer();
 if(!window.ballPic){ballPic=new Image();ballPic.src='IMG-20261230-WA0093.webp';}
-{let r=ball.s*1.15,d=r*2.36;x.save();x.beginPath();x.arc(ball.x,ball.y,r,0,7);x.clip();if(ballPic.complete&&ballPic.width)x.drawImage(ballPic,0,(ballPic.height-ballPic.width)/2,ballPic.width,ballPic.width,ball.x-d/2,ball.y-d/2,d,d);else{x.fillStyle='#fff';x.fill();}x.restore();}
+{let r=ball.s*1.15,d=r*3.05,bx=ball.x+(ball.vx||ball.vy?0:-22),by=ball.y+(ball.vx||ball.vy?0:-16);x.save();x.beginPath();x.arc(bx,by,r,0,7);x.clip();if(ballPic.complete&&ballPic.width)x.drawImage(ballPic,0,(ballPic.height-ballPic.width)/2,ballPic.width,ballPic.width,bx-d/2,by-d/2,d,d);else{x.fillStyle='#fff';x.fill();}x.restore();}
 x.fillStyle='#fff';x.font='bold 19px sans-serif';x.textAlign='center';
 x.fillText('النقط '+score+' | شوطة '+Math.min(shots+1,5)+'/5',200,30)}
 function pos(e){const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;
